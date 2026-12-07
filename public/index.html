@@ -109,7 +109,9 @@ async function load(){
     const d=await r.json();
     render(d.items);
     const label=section==='locale'?city:SECTIONS.find(s=>s[0]===section)[1];
-    $('status').textContent=`${label}: ${d.items.length} notizie · aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`+(d.failed?` · ${d.failed} fonte non raggiungibile`:'');
+    $('status').textContent=`${label}: ${d.items.length} notizie · aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`+(d.failed?` · ${d.failed} di ${d.total} fonti non raggiungibili`:'');
+    $('status').title=(d.errors||[]).join('\n');
+    if(!d.items.length&&d.errors?.length)message('Le fonti non rispondono',d.errors.join(' · '));
   }catch(e){if(e.name==='AbortError')return;message('Impossibile caricare le notizie','Controlla la connessione e premi Aggiorna.');$('status').textContent=''}
 }
 
