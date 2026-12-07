@@ -8,15 +8,15 @@
 <link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#b3261e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#141312);--paper:light-dark(#fff,#1d1b19);--ink:light-dark(#1a1714,#ece7df);--mute:light-dark(#6b645b,#a39b90);--rule:light-dark(#ddd5c8,#34302b);--red:light-dark(#b3261e,#ff6b5e)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#141312);--paper:light-dark(#fff,#1d1b19);--ink:light-dark(#2e2a26,#e0d9ce);--mute:light-dark(#6b645b,#a39b90);--rule:light-dark(#ddd5c8,#34302b);--red:light-dark(#b3261e,#ff6b5e)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 header{padding:20px max(4vw,16px) 0;max-width:1240px;margin:auto}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;border-bottom:3px double var(--ink);padding-bottom:10px}
-h1{font:800 clamp(36px,6vw,56px)/1 Fraunces,Georgia,serif;margin:0;letter-spacing:-.02em}
+h1{font:600 clamp(34px,5.5vw,50px)/1.05 Literata,Georgia,serif;margin:0;letter-spacing:-.02em}
 h1 span{color:var(--red)}
 .date{color:var(--mute);font-size:15px}
 nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--rule);scrollbar-width:none}
@@ -31,18 +31,18 @@ input{font-size:16px;font-family:inherit;padding:10px 14px;border:1px solid var(
 .status{color:var(--mute);font-size:14px;margin-left:auto}
 main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 48px}
 .lead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;padding:18px 0 26px;border-bottom:1px solid var(--rule)}
-.lead .main h2{font:800 clamp(28px,4vw,44px)/1.08 Fraunces,Georgia,serif;margin:6px 0 12px;text-wrap:balance}
+.lead .main h2{font:500 clamp(26px,3.6vw,38px)/1.2 Literata,Georgia,serif;margin:6px 0 12px;text-wrap:balance}
 .lead .side{display:grid;gap:18px;align-content:start;border-left:1px solid var(--rule);padding-left:28px}
-.lead .side h3{font:600 21px/1.2 Fraunces,Georgia,serif;margin:4px 0 0;text-wrap:balance}
+.lead .side h3{font:500 20px/1.35 Literata,Georgia,serif;margin:4px 0 0;text-wrap:balance}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 28px;padding-top:8px}
 .card{padding:16px 0;border-bottom:1px solid var(--rule);display:block}
-.card h3{font:600 19px/1.25 Fraunces,Georgia,serif;margin:4px 0 6px;text-wrap:balance}
+.card h3{font:500 19px/1.4 Literata,Georgia,serif;margin:4px 0 6px;text-wrap:balance}
 a:hover h2,a:hover h3{color:var(--red)}
 .meta{font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
 .meta b{color:var(--red);font-weight:600}
-p.sum{margin:0;color:var(--mute);font-size:16px}
+p.sum{margin:0;color:var(--mute);font:400 16px/1.65 Literata,Georgia,serif}
 .empty{padding:60px 0;text-align:center;color:var(--mute)}
-.empty h2{font:600 26px Fraunces,Georgia,serif;color:var(--ink);margin:0 0 8px}
+.empty h2{font:500 26px Literata,Georgia,serif;color:var(--ink);margin:0 0 8px}
 .sk{background:linear-gradient(90deg,var(--rule),transparent,var(--rule));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px;height:18px;margin:10px 0}
 @keyframes sh{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}

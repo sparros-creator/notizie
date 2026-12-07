@@ -49,6 +49,8 @@ function parseFeed(xml, feedUrl) {
       const i = title.lastIndexOf(' - ');
       if (i > 0) { source = source || title.slice(i + 3); title = title.slice(0, i); }
     }
+    // Qualsiasi fonte: togli " - Nome fonte" in coda al titolo
+    if (source && title.endsWith(' - ' + source)) title = title.slice(0, -(source.length + 3));
     const date = new Date(strip(tag(b, 'pubDate')) || strip(tag(b, 'published')) || strip(tag(b, 'updated')) || Date.now());
     let summary = strip(tag(b, 'description') || tag(b, 'summary'));
     if (feedUrl.includes('news.google.com')) summary = ''; // la descrizione di Google è solo un elenco di link
@@ -77,7 +79,7 @@ async function collect(urls) {
   const results = await Promise.allSettled(urls.map(fetchFeed));
   const seen = new Set();
   const all = results.flatMap(r => (r.status === 'fulfilled' ? r.value : []))
-    .filter(a => { const k = a.title.toLowerCase().slice(0, 70); if (seen.has(k)) return false; seen.add(k); return true; })
+    .filter(a => { const k = a.title.toLowerCase().replace(/[^a-zà-ù0-9]+/g, '').slice(0, 50); if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => b.date.localeCompare(a.date));
   const errors = results.filter(r => r.status === 'rejected').map(r => String(r.reason && r.reason.message || r.reason));
   errors.forEach(e => console.warn('Fonte non raggiungibile:', e));
