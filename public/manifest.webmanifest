@@ -1,0 +1,3 @@
+{ "name": "Notizie", "short_name": "Notizie", "start_url": "/", "display": "standalone",
+  "background_color": "#f7f4ee", "theme_color": "#b3261e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

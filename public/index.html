@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notizie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#b3261e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#141312);--paper:light-dark(#fff,#1d1b19);--ink:light-dark(#1a1714,#ece7df);--mute:light-dark(#6b645b,#a39b90);--rule:light-dark(#ddd5c8,#34302b);--red:light-dark(#b3261e,#ff6b5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+header{padding:20px max(4vw,16px) 0;max-width:1240px;margin:auto}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;border-bottom:3px double var(--ink);padding-bottom:10px}
+h1{font:800 clamp(36px,6vw,56px)/1 Fraunces,Georgia,serif;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--red)}
+.date{color:var(--mute);font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--rule);scrollbar-width:none}
+nav button{flex:none;font:600 16px "Source Sans 3",sans-serif;background:none;border:0;color:var(--mute);padding:10px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+nav button:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0}
+.bar[hidden]{display:none}
+input{font-size:16px;font-family:inherit;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);min-height:44px;flex:1 1 220px;max-width:420px}
+.btn{font-weight:600;font-size:16px;font-family:inherit;padding:10px 16px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer;min-height:44px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--rule)}
+.status{color:var(--mute);font-size:14px;margin-left:auto}
+main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 48px}
+.lead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;padding:18px 0 26px;border-bottom:1px solid var(--rule)}
+.lead .main h2{font:800 clamp(28px,4vw,44px)/1.08 Fraunces,Georgia,serif;margin:6px 0 12px;text-wrap:balance}
+.lead .side{display:grid;gap:18px;align-content:start;border-left:1px solid var(--rule);padding-left:28px}
+.lead .side h3{font:600 21px/1.2 Fraunces,Georgia,serif;margin:4px 0 0;text-wrap:balance}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 28px;padding-top:8px}
+.card{padding:16px 0;border-bottom:1px solid var(--rule);display:block}
+.card h3{font:600 19px/1.25 Fraunces,Georgia,serif;margin:4px 0 6px;text-wrap:balance}
+a:hover h2,a:hover h3{color:var(--red)}
+.meta{font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
+.meta b{color:var(--red);font-weight:600}
+p.sum{margin:0;color:var(--mute);font-size:16px}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+.empty h2{font:600 26px Fraunces,Georgia,serif;color:var(--ink);margin:0 0 8px}
+.sk{background:linear-gradient(90deg,var(--rule),transparent,var(--rule));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px;height:18px;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+@media(max-width:760px){.lead{grid-template-columns:1fr}.lead .side{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:16px}}
+footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Notizie<span>.</span></h1><div class="date" id="date"></div></div>
+  <nav id="tabs" role="tablist"></nav>
+  <div class="bar" id="cityBar" hidden>
+    <input id="city" placeholder="La tua città (es. Bologna)" autocomplete="address-level2">
+    <button class="btn" id="setCity">Mostra notizie</button>
+  </div>
+  <div class="bar" id="searchBar" hidden>
+    <input id="q" type="search" placeholder="Cerca un argomento, una persona, un luogo…">
+    <button class="btn" id="doSearch">Cerca</button>
+  </div>
+  <div class="bar"><span class="status" id="status"></span><button class="btn ghost" id="refresh">Aggiorna</button></div>
+</header>
+<main id="feed"></main>
+<footer>Titoli da Google News, ANSA e BBC tramite RSS. Ogni notizia apre l'articolo sul sito della fonte.</footer>
+<script>
+{
+const SECTIONS=[['locale','Locale'],['italia','Italia'],['mondo','Mondo'],['economia','Economia'],['tecnologia','Tecnologia'],['scienza','Scienza'],['salute','Salute'],['sport','Sport'],['cerca','Cerca']];
+const $=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https?:\/\//.test(u)?esc(u):'#';
+let section=store.get('section')||'locale', city=store.get('city')||'Roma', ctrl;
+
+$('date').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('city').value=city;
+$('tabs').innerHTML=SECTIONS.map(([k,l])=>`<button role="tab" data-k="${k}">${l}</button>`).join('');
+
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);
+  if(m<1)return'adesso';if(m<60)return m+' min fa';const h=Math.round(m/60);if(h<24)return h+(h===1?' ora fa':' ore fa');
+  return new Date(iso).toLocaleDateString('it-IT',{day:'numeric',month:'short'});}
+const meta=a=>`<div class="meta"><b>${esc(a.source||'')}</b><span>${ago(a.date)}</span></div>`;
+const link=(a,inner,cls='')=>`<a class="${cls}" href="${safe(a.link)}" target="_blank" rel="noopener">${inner}</a>`;
+
+function render(items){
+  if(!items.length){$('feed').innerHTML='<div class="empty"><h2>Nessuna notizia trovata</h2><p>Prova ad aggiornare o a cambiare città o ricerca.</p></div>';return}
+  const [first,...rest]=items, side=rest.slice(0,4), more=rest.slice(4);
+  $('feed').innerHTML=`<section class="lead"><div class="main">${link(first,`${meta(first)}<h2>${esc(first.title)}</h2>${first.summary?`<p class="sum">${esc(first.summary)}</p>`:''}`)}</div>
+    <div class="side">${side.map(a=>link(a,`${meta(a)}<h3>${esc(a.title)}</h3>`)).join('')}</div></section>
+    <section class="grid">${more.map(a=>link(a,`${meta(a)}<h3>${esc(a.title)}</h3>${a.summary?`<p class="sum">${esc(a.summary)}</p>`:''}`,'card')).join('')}</section>`;
+}
+function message(t,p){$('feed').innerHTML=`<div class="empty"><h2>${esc(t)}</h2><p>${esc(p)}</p></div>`}
+
+async function load(){
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.k===section);
+  $('cityBar').hidden=section!=='locale';$('searchBar').hidden=section!=='cerca';
+  const params=new URLSearchParams({section});
+  if(section==='locale'){if(!city){message('Che città ti interessa?','Scrivila qui sopra: la ricorderò per le prossime visite.');$('status').textContent='';return}params.set('city',city)}
+  if(section==='cerca'){const q=$('q').value.trim();if(!q){message('Cerca qualsiasi argomento','Le notizie più recenti su quel tema, da tutte le fonti.');$('status').textContent='';return}params.set('q',q)}
+  ctrl?.abort();ctrl=new AbortController();
+  $('feed').innerHTML=Array.from({length:8},(_,i)=>`<div class="sk" style="width:${90-i*7}%"></div>`).join('');
+  $('status').textContent='Caricamento…';
+  try{
+    const r=await fetch('/api/news?'+params,{signal:ctrl.signal});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    render(d.items);
+    const label=section==='locale'?city:SECTIONS.find(s=>s[0]===section)[1];
+    $('status').textContent=`${label}: ${d.items.length} notizie · aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`+(d.failed?` · ${d.failed} fonte non raggiungibile`:'');
+  }catch(e){if(e.name==='AbortError')return;message('Impossibile caricare le notizie','Controlla la connessione e premi Aggiorna.');$('status').textContent=''}
+}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;section=b.dataset.k;store.set('section',section);load()});
+const setCity=()=>{city=$('city').value.trim();store.set('city',city);load()};
+$('setCity').onclick=setCity;$('city').onkeydown=e=>{if(e.key==='Enter')setCity()};
+$('doSearch').onclick=load;$('q').onkeydown=e=>{if(e.key==='Enter')load()};
+$('refresh').onclick=load;
+setInterval(()=>{if(!document.hidden)load()},10*60*1000);
+load();
+}
+</script>
+</body>
+</html>
