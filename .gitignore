@@ -1,2 +1,10 @@
 node_modules/
 .DS_Store
+widget/replies.json
+widget/start.js
+widget/*.svg
+widget/preview.json
+widget/index.html
+widget/review.json
+widget/.*
+widget/kept/
