@@ -59,9 +59,7 @@ function parseFeed(xml, feedUrl) {
   }).filter(a => a.title && /^https?:\/\//.test(a.link));
 }
 
-async function fetchFeed(url) {
-  const hit = cache.get(url);
-  if (hit && Date.now() - hit.t < CACHE_MS) return hit.items;
+async function download(url) {
   const res = await fetch(url, { headers: {
     'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
     'Accept': 'application/rss+xml, application/xml, text/xml, */*',
@@ -75,6 +73,19 @@ async function fetchFeed(url) {
   return items;
 }
 
+// Risponde subito con la copia in memoria; se è vecchia la rinnova in background.
+async function fetchFeed(url) {
+  const hit = cache.get(url);
+  if (hit) {
+    if (Date.now() - hit.t > CACHE_MS && !hit.refreshing) {
+      hit.refreshing = true;
+      download(url).catch(() => {}).finally(() => { hit.refreshing = false; });
+    }
+    return hit.items;
+  }
+  return download(url);
+}
+
 async function collect(urls) {
   const results = await Promise.allSettled(urls.map(fetchFeed));
   const seen = new Set();
@@ -84,6 +95,16 @@ async function collect(urls) {
   const errors = results.filter(r => r.status === 'rejected').map(r => String(r.reason && r.reason.message || r.reason));
   errors.forEach(e => console.warn('Fonte non raggiungibile:', e));
   return { items: all.slice(0, 60), failed: errors.length, total: urls.length, errors };
+}
+
+const localUrls = city => [gnews(city), gnews(`${city} cronaca`), bing(city), bing(`${city} cronaca`)];
+const recentCities = new Set(['roma']);
+
+// Tiene pronte in memoria tutte le sezioni e le città cercate di recente,
+// così quando apri l'app le notizie arrivano subito.
+async function warmUp() {
+  const urls = [...Object.values(SECTIONS).flat(), ...[...recentCities].slice(-10).flatMap(localUrls)];
+  await Promise.allSettled(urls.map(u => download(u)));
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
@@ -97,7 +118,8 @@ http.createServer(async (req, res) => {
       let urls;
       if (section === 'locale') {
         if (!city) { res.writeHead(400); return res.end('{"error":"città mancante"}'); }
-        urls = [gnews(city), gnews(`${city} cronaca`), bing(city), bing(`${city} cronaca`)];
+        urls = localUrls(city);
+        recentCities.add(city.toLowerCase());
       } else if (section === 'cerca') {
         const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
         urls = q ? [gnews(q), bing(q)] : [];
@@ -111,13 +133,18 @@ http.createServer(async (req, res) => {
     if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
     fs.readFile(file, (err, buf) => {
       if (err) { res.writeHead(404); return res.end('Non trovato'); }
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+      const ext = path.extname(file);
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || file.endsWith('sw.js') ? 'no-cache' : 'max-age=86400' });
       res.end(buf);
     });
   } catch (e) {
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: e.message }));
   }
-}).listen(PORT, () => console.log(`Notizie su http://localhost:${PORT}`));
+}).listen(PORT, () => {
+  console.log(`Notizie su http://localhost:${PORT}`);
+  warmUp();
+  setInterval(warmUp, CACHE_MS).unref();
+});
 
 module.exports = { parseFeed };

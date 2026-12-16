@@ -101,18 +101,21 @@ async function load(){
   if(section==='locale'){if(!city){message('Che città ti interessa?','Scrivila qui sopra: la ricorderò per le prossime visite.');$('status').textContent='';return}params.set('city',city)}
   if(section==='cerca'){const q=$('q').value.trim();if(!q){message('Cerca qualsiasi argomento','Le notizie più recenti su quel tema, da tutte le fonti.');$('status').textContent='';return}params.set('q',q)}
   ctrl?.abort();ctrl=new AbortController();
-  $('feed').innerHTML=Array.from({length:8},(_,i)=>`<div class="sk" style="width:${90-i*7}%"></div>`).join('');
-  $('status').textContent='Caricamento…';
+  // Mostra subito le ultime notizie salvate, poi le aggiorna
+  const key='n:'+params, saved=(()=>{try{return JSON.parse(store.get(key))}catch{return null}})();
+  if(saved?.items?.length){render(saved.items);$('status').textContent='Aggiornamento…'}
+  else{$('feed').innerHTML=Array.from({length:8},(_,i)=>`<div class="sk" style="width:${90-i*7}%"></div>`).join('');$('status').textContent='Caricamento…'}
   try{
     const r=await fetch('/api/news?'+params,{signal:ctrl.signal});
     if(!r.ok)throw new Error(r.status);
     const d=await r.json();
-    render(d.items);
+    if(d.items.length){render(d.items);store.set(key,JSON.stringify({items:d.items.slice(0,40)}))}
+    else if(!saved?.items?.length)render(d.items);
     const label=section==='locale'?city:SECTIONS.find(s=>s[0]===section)[1];
     $('status').textContent=`${label}: ${d.items.length} notizie · aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`+(d.failed?` · ${d.failed} di ${d.total} fonti non raggiungibili`:'');
     $('status').title=(d.errors||[]).join('\n');
     if(!d.items.length&&d.errors?.length)message('Le fonti non rispondono',d.errors.join(' · '));
-  }catch(e){if(e.name==='AbortError')return;message('Impossibile caricare le notizie','Controlla la connessione e premi Aggiorna.');$('status').textContent=''}
+  }catch(e){if(e.name==='AbortError')return;if(saved?.items?.length){$('status').textContent='Senza connessione: notizie salvate in precedenza';return}message('Impossibile caricare le notizie','Controlla la connessione e premi Aggiorna.');$('status').textContent=''}
 }
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;section=b.dataset.k;store.set('section',section);load()});
@@ -122,6 +125,7 @@ $('doSearch').onclick=load;$('q').onkeydown=e=>{if(e.key==='Enter')load()};
 $('refresh').onclick=load;
 setInterval(()=>{if(!document.hidden)load()},10*60*1000);
 load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
