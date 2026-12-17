@@ -1,6 +1,6 @@
 // Tiene in memoria la pagina, l'icona e i caratteri: l'app si apre subito,
 // anche quando il server si sta ancora svegliando. Le notizie passano sempre dalla rete.
-const CACHE = 'notizie-v2';
+const CACHE = 'notizie-v3';
 const SHELL = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', e => {
