@@ -113,6 +113,7 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   try {
     if (u.pathname === '/api/news') {
+      res.setHeader('Access-Control-Allow-Origin', '*'); // la pagina su GitHub Pages chiede le notizie a questo server
       const section = u.searchParams.get('section') || 'mondo';
       const city = (u.searchParams.get('city') || '').trim().slice(0, 60);
       let urls;
@@ -129,8 +130,8 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=120' });
       return res.end(JSON.stringify(data));
     }
-    const file = path.join(__dirname, 'public', path.normalize(u.pathname === '/' ? '/index.html' : u.pathname));
-    if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
+    const file = path.join(__dirname, 'docs', path.normalize(u.pathname === '/' ? '/index.html' : u.pathname));
+    if (!file.startsWith(path.join(__dirname, 'docs'))) { res.writeHead(403); return res.end(); }
     fs.readFile(file, (err, buf) => {
       if (err) { res.writeHead(404); return res.end('Non trovato'); }
       const ext = path.extname(file);

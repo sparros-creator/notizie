@@ -9,7 +9,9 @@ Serve Node.js 18 o più recente. Nessuna dipendenza da installare.
 
     npm start
 
-Poi apri http://localhost:3000. La città scelta viene ricordata nel browser.
+Poi apri http://localhost:3000.
+
+Online la pagina è su GitHub Pages (cartella `docs`, sempre pronta) e chiede le notizie al server su Render. La città scelta viene ricordata nel browser.
 
 ## Pubblicarla online
 Funziona così com'è su qualunque servizio che esegue Node (Render, Railway, Fly.io…):

@@ -68,6 +68,9 @@ footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 32px;color:var(--mut
 {
 const SECTIONS=[['locale','Locale'],['italia','Italia'],['mondo','Mondo'],['economia','Economia'],['tecnologia','Tecnologia'],['scienza','Scienza'],['salute','Salute'],['sport','Sport'],['cerca','Cerca']];
 const $=id=>document.getElementById(id);
+// Su GitHub Pages la pagina è sempre pronta; le notizie arrivano dal server su Render
+const API=location.hostname.endsWith('github.io')?'https://notizie-ajvw.onrender.com':'';
+let retries=0,retryTimer;
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https?:\/\//.test(u)?esc(u):'#';
@@ -104,16 +107,18 @@ async function load(){
   if(saved?.items?.length){render(saved.items);$('status').textContent='Aggiornamento…'}
   else{$('feed').innerHTML=Array.from({length:8},(_,i)=>`<div class="sk" style="width:${90-i*7}%"></div>`).join('');$('status').textContent='Caricamento…'}
   try{
-    const r=await fetch('/api/news?'+params,{signal:ctrl.signal});
+    clearTimeout(retryTimer);
+    const r=await fetch(API+'/api/news?'+params,{signal:ctrl.signal});
     if(!r.ok)throw new Error(r.status);
     const d=await r.json();
+    retries=0;
     if(d.items.length){render(d.items);store.set(key,JSON.stringify({items:d.items.slice(0,40)}))}
     else if(!saved?.items?.length)render(d.items);
     const label=section==='locale'?city:SECTIONS.find(s=>s[0]===section)[1];
     $('status').textContent=`${label}: ${d.items.length} notizie · aggiornato alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`+(d.failed?` · ${d.failed} di ${d.total} fonti non raggiungibili`:'');
     $('status').title=(d.errors||[]).join('\n');
     if(!d.items.length&&d.errors?.length)message('Le fonti non rispondono',d.errors.join(' · '));
-  }catch(e){if(e.name==='AbortError')return;if(saved?.items?.length){$('status').textContent='Senza connessione: notizie salvate in precedenza';return}message('Impossibile caricare le notizie','Controlla la connessione e premi Aggiorna.');$('status').textContent=''}
+  }catch(e){if(e.name==='AbortError')return;if(retries<4){retries++;$('status').textContent='Il server si sta svegliando, riprovo tra poco…';retryTimer=setTimeout(load,15000);if(saved?.items?.length)return}else if(saved?.items?.length){$('status').textContent='Senza connessione: notizie salvate in precedenza';return}message('Impossibile caricare le notizie','Controlla la connessione e premi Aggiorna.');$('status').textContent=''}
 }
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;section=b.dataset.k;store.set('section',section);load()});
