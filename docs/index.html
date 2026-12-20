@@ -74,6 +74,11 @@ let retries=0,retryTimer;
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https?:\/\//.test(u)?esc(u):'#';
+// Dall'icona sulla schermata Home dell'iPhone gli articoli si aprono direttamente in Safari,
+// dove il Lettore si attiva da solo (link x-safari- di iOS). Altrove, link normali.
+const inApp=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const open=u=>/^https:\/\//.test(u)&&inApp&&iOS?'x-safari-'+esc(u):safe(u);
 let section=store.get('section')||'locale', city=store.get('city')||'Roma', ctrl;
 
 $('date').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -84,7 +89,7 @@ function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);
   if(m<1)return'adesso';if(m<60)return m+' min fa';const h=Math.round(m/60);if(h<24)return h+(h===1?' ora fa':' ore fa');
   return new Date(iso).toLocaleDateString('it-IT',{day:'numeric',month:'short'});}
 const meta=a=>`<div class="meta"><b>${esc(a.source||'')}</b><span>${ago(a.date)}</span></div>`;
-const link=(a,inner,cls='')=>`<a class="${cls}" href="${safe(a.link)}" target="_blank" rel="noopener">${inner}</a>`;
+const link=(a,inner,cls='')=>`<a class="${cls}" href="${open(a.link)}" target="_blank" rel="noopener">${inner}</a>`;
 
 function render(items){
   if(!items.length){$('feed').innerHTML='<div class="empty"><h2>Nessuna notizia trovata</h2><p>Prova ad aggiornare o a cambiare città o ricerca.</p></div>';return}
